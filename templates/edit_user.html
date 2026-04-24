@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit User - Guardian AI</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+<h2>Guardian AI</h2>
+
+<nav>
+<a href="/dashboard">Dashboard</a>
+<a href="/alerts">Alerts</a>
+<a href="/analytics">Analytics</a>
+<a href="/users" class="active">Users</a>
+<a href="/">Website</a>
+</nav>
+</aside>
+
+<!-- Main -->
+<main class="main">
+
+<div class="topbar">
+<div>
+<h1>Edit User</h1>
+<p>Update user account details and access role</p>
+</div>
+</div>
+
+<div class="panel edit-form-card">
+
+<form action="/update-user/{{ user.id }}" method="post">
+
+<label>Full Name</label>
+<input type="text" name="fullname" value="{{ user.fullname }}" required>
+
+<label>Email Address</label>
+<input type="email" name="email" value="{{ user.email }}" required>
+
+<label>Username</label>
+<input type="text" name="username" value="{{ user.username }}" required>
+
+<label>Role</label>
+<select name="role" required>
+<option value="Admin" {% if user.role=="Admin" %}selected{% endif %}>Admin</option>
+<option value="Analyst" {% if user.role=="Analyst" %}selected{% endif %}>Analyst</option>
+<option value="Reviewer" {% if user.role=="Reviewer" %}selected{% endif %}>Reviewer</option>
+</select>
+
+<label>New Password (Optional)</label>
+<input type="password" name="password" placeholder="Leave blank to keep existing">
+
+<div class="form-actions">
+<button type="submit" class="btn">Save Changes</button>
+<a href="/users" class="btn-secondary">Cancel</a>
+</div>
+
+</form>
+
+</div>
+
+</main>
+</div>
+
+</body>
+</html>

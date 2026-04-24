@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardian AI Access</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="auth-page">
+
+    <!-- Left Brand -->
+    <div class="auth-left">
+
+        <div>
+            <div class="logo">Guardian AI</div>
+            <h1>Secure access to your intelligent operations platform.</h1>
+            <p>
+                Fraud prevention, threat detection, moderation and enterprise monitoring
+                in one trusted dashboard.
+            </p>
+        </div>
+
+        <div class="brand-stats">
+
+            <div class="mini-stat">
+                <h3>99.8%</h3>
+                <span>Detection Accuracy</span>
+            </div>
+
+            <div class="mini-stat">
+                <h3>24/7</h3>
+                <span>Live Monitoring</span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Right -->
+    <div class="auth-right">
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('login')">Login</button>
+            <button class="tab" onclick="showTab('signup')">Sign Up</button>
+        </div>
+
+
+        <!-- Login -->
+        <div id="loginTab" class="card active-card">
+
+            <h2>Welcome Back</h2>
+            <p class="sub">Access your Guardian AI dashboard</p>
+
+            <form method="post" action="/login">
+
+                <label>Email</label>
+                <input type="email" placeholder="you@company.com">
+
+                <label>Password</label>
+                <input type="password" placeholder="Enter password">
+
+                <div class="row-line">
+                    <label class="remember">
+                        <input type="checkbox"> Remember me
+                    </label>
+
+                    <a href="#">Forgot password?</a>
+                </div>
+
+                <button class="btn-main">Login</button>
+
+            </form>
+
+        </div>
+
+
+        <!-- Signup -->
+        <div id="signupTab" class="card">
+
+            <h2>Create Account</h2>
+            <p class="sub">Start using Guardian AI today</p>
+
+            <form method="post" action="/signup">
+
+                <label>Full Name</label>
+                <input type="text" placeholder="Your full name">
+
+                <label>Email</label>
+                <input type="email" placeholder="you@company.com">
+
+                <label>Password</label>
+                <input type="password" placeholder="Create password">
+
+                <label>Company</label>
+                <input type="text" placeholder="Company name">
+
+                <button class="btn-main">Create Account</button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+function showTab(type){
+
+document.getElementById("loginTab").classList.remove("active-card");
+document.getElementById("signupTab").classList.remove("active-card");
+
+document.querySelectorAll(".tab").forEach(btn=>btn.classList.remove("active"));
+
+if(type==="login"){
+document.getElementById("loginTab").classList.add("active-card");
+document.querySelectorAll(".tab")[0].classList.add("active");
+}else{
+document.getElementById("signupTab").classList.add("active-card");
+document.querySelectorAll(".tab")[1].classList.add("active");
+}
+
+}
+</script>
+
+</body>
+</html>

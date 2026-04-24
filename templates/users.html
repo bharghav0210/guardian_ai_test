@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardian AI - Users</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+<h2>Guardian AI</h2>
+
+<nav>
+<a href="/dashboard">Dashboard</a>
+<a href="/alerts">Alerts</a>
+<a href="/analytics">Analytics</a>
+<a href="/users" class="active">Users</a>
+<a href="/">Website</a>
+</nav>
+</aside>
+
+
+<!-- Main -->
+<main class="main">
+
+<div class="topbar">
+<div>
+<h1>User Management</h1>
+<p>Manage platform access</p>
+</div>
+
+<a href="#addForm" class="btn">Add User</a>
+</div>
+
+
+<!-- KPI -->
+<div class="kpi-grid">
+
+<div class="kpi-card">
+<span>Total Users</span>
+<h3>{{ users|length }}</h3>
+</div>
+
+<div class="kpi-card">
+<span>Admins</span>
+<h3>{{ admin_count }}</h3>
+</div>
+
+<div class="kpi-card">
+<span>Analysts</span>
+<h3>{{ analyst_count }}</h3>
+</div>
+
+<div class="kpi-card">
+<span>Active</span>
+<h3>{{ users|length }}</h3>
+</div>
+
+</div>
+
+
+<!-- Add User Form -->
+<div class="panel" id="addForm">
+
+<h3>Add New User</h3>
+
+<form method="post" action="/add-user">
+
+<input type="text" name="fullname" placeholder="Full Name" required>
+<br><br>
+
+<input type="email" name="email" placeholder="Email" required>
+<br><br>
+
+<input type="text" name="username" placeholder="Username" required>
+<br><br>
+
+<input type="password" name="password" placeholder="Password" required>
+<br><br>
+
+<select name="role" class="search-box">
+<option>Admin</option>
+<option>Analyst</option>
+<option>Reviewer</option>
+</select>
+
+<br><br>
+
+<button class="btn">Create User</button>
+
+</form>
+
+</div>
+
+
+<!-- Users Table -->
+<div class="panel">
+
+<h3>Users Directory</h3>
+
+<table>
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Username</th>
+<th>Role</th>
+<th>Action</th>
+</tr>
+
+{% for user in users %}
+<tr>
+<td>{{ user.id }}</td>
+<td>{{ user.fullname }}</td>
+<td>{{ user.email }}</td>
+<td>{{ user.username }}</td>
+<td>{{ user.role }}</td>
+
+<td>
+<a href="/edit-user/{{ user.id }}">Edit</a> |
+<a href="/delete-user/{{ user.id }}">Delete</a>
+</td>
+</tr>
+{% endfor %}
+
+</table>
+
+</div>
+
+</main>
+</div>
+
+</body>
+</html>

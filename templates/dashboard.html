@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardian AI - Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>Guardian AI</h2>
+
+        <nav>
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/alerts">Alerts</a>
+            <a href="/analytics">Analytics</a>
+            <a href="/users">Users</a>
+            <a href="/">Website</a>
+        </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+        <!-- Top -->
+        <div class="topbar">
+            <div>
+                <h1>Executive Dashboard</h1>
+                <p>Live security intelligence overview</p>
+            </div>
+
+            <a href="/export-dashboard" class="btn">
+                Export Report
+            </a>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+                <span>Threats Blocked</span>
+                <h3>42</h3>
+            </div>
+
+            <div class="kpi-card">
+                <span>Detection Accuracy</span>
+                <h3>99.8%</h3>
+            </div>
+
+            <div class="kpi-card">
+                <span>Protected Systems</span>
+                <h3>128</h3>
+            </div>
+
+            <div class="kpi-card">
+                <span>Open Alerts</span>
+                <h3>06</h3>
+            </div>
+
+        </div>
+
+        <!-- Chart -->
+        <div class="panel">
+            <h3>Threat Trend</h3>
+            <canvas id="dashboardChart" height="110"></canvas>
+        </div>
+
+        <!-- Activity -->
+        <div class="panel">
+            <h3>Recent Activity</h3>
+
+            <table>
+                <tr>
+                    <th>Time</th>
+                    <th>Event</th>
+                    <th>Status</th>
+                </tr>
+
+                <tr>
+                    <td>09:30</td>
+                    <td>Suspicious login blocked</td>
+                    <td><span class="badge success">Resolved</span></td>
+                </tr>
+
+                <tr>
+                    <td>10:10</td>
+                    <td>Fraud spike detected</td>
+                    <td><span class="badge warning">Investigating</span></td>
+                </tr>
+
+                <tr>
+                    <td>11:05</td>
+                    <td>Threat source isolated</td>
+                    <td><span class="badge success">Resolved</span></td>
+                </tr>
+            </table>
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+new Chart(document.getElementById("dashboardChart"), {
+    type: "line",
+    data: {
+        labels: ["Mon","Tue","Wed","Thu","Fri","Sat"],
+        datasets: [{
+            data: [12,19,8,17,24,15],
+            borderColor: "#0B1F3A",
+            backgroundColor: "rgba(37,99,235,.08)",
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display:false } }
+    }
+});
+</script>
+
+</body>
+</html>

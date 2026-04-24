@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardian AI - Alerts</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <h2>Guardian AI</h2>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/alerts" class="active">Alerts</a>
+            <a href="/analytics">Analytics</a>
+            <a href="/users">Users</a>
+            <a href="/">Website</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>Threat Alerts</h1>
+                <p>Real-time incidents detected across systems</p>
+            </div>
+
+            <a href="/export-alerts" class="btn">
+                Export Alerts
+            </a>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+                <span>Critical Alerts</span>
+                <h3>2</h3>
+            </div>
+
+            <div class="kpi-card">
+                <span>Medium Alerts</span>
+                <h3>6</h3>
+            </div>
+
+            <div class="kpi-card">
+                <span>Resolved Today</span>
+                <h3>12</h3>
+            </div>
+
+            <div class="kpi-card">
+                <span>Total Cases</span>
+                <h3>20</h3>
+            </div>
+
+        </div>
+
+        <!-- Table -->
+        <div class="panel">
+
+            <h3>Live Alert Feed</h3>
+
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Threat Type</th>
+                    <th>Source</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                </tr>
+
+                <tr>
+                    <td>#A102</td>
+                    <td>Suspicious Payment Burst</td>
+                    <td>Payments API</td>
+                    <td><span class="badge red">Critical</span></td>
+                    <td><span class="badge warning">Open</span></td>
+                </tr>
+
+                <tr>
+                    <td>#A103</td>
+                    <td>Account Takeover Attempt</td>
+                    <td>User Auth</td>
+                    <td><span class="badge orange">High</span></td>
+                    <td><span class="badge success">Blocked</span></td>
+                </tr>
+
+                <tr>
+                    <td>#A104</td>
+                    <td>Bot Traffic Spike</td>
+                    <td>Web Gateway</td>
+                    <td><span class="badge blue">Medium</span></td>
+                    <td><span class="badge success">Resolved</span></td>
+                </tr>
+
+                <tr>
+                    <td>#A105</td>
+                    <td>Fake Login Flood</td>
+                    <td>Portal</td>
+                    <td><span class="badge orange">High</span></td>
+                    <td><span class="badge warning">Investigating</span></td>
+                </tr>
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
