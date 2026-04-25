@@ -1,25 +1,25 @@
-# =========================
-# main.py
-# =========================
-
 from fastapi import FastAPI, Request, Form
 from fastapi.responses import RedirectResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
 
 from database import Base, engine, SessionLocal
 from models import User, Alert
 
 import io
 import csv
+import time
 
-# -------------------------------------------------
+# =====================================================
 # APP CONFIG
-# -------------------------------------------------
+# =====================================================
 
-app = FastAPI(
-    title="Guardian AI",
-    version="2.0.0"
+app = FastAPI(title="Guardian AI", version="3.0")
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key="guardian_ai_secret_key_2026"
 )
 
 Base.metadata.create_all(bind=engine)
@@ -28,9 +28,70 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 
-# -------------------------------------------------
+# =====================================================
+# DEFAULT ADMIN CREATION
+# =====================================================
+
+def create_default_admin():
+    db = SessionLocal()
+
+    admin = db.query(User).filter(
+        User.username == "admin"
+    ).first()
+
+    if not admin:
+        new_admin = User(
+            fullname="System Admin",
+            email="admin@guardian.ai",
+            username="admin",
+            password="admin123",
+            role="Admin"
+        )
+        db.add(new_admin)
+        db.commit()
+
+    db.close()
+
+
+create_default_admin()
+
+
+# =====================================================
+# SESSION HELPERS
+# =====================================================
+
+TIMEOUT_SECONDS = 60
+
+
+def is_logged_in(request: Request):
+    user = request.session.get("user")
+    last_seen = request.session.get("last_seen")
+
+    if not user:
+        return False
+
+    if not last_seen:
+        return False
+
+    now = time.time()
+
+    if now - last_seen > TIMEOUT_SECONDS:
+        request.session.clear()
+        return False
+
+    request.session["last_seen"] = now
+    return True
+
+
+def protect(request: Request):
+    if not is_logged_in(request):
+        return RedirectResponse("/login", status_code=302)
+    return None
+
+
+# =====================================================
 # HOME
-# -------------------------------------------------
+# =====================================================
 
 @app.get("/")
 def home(request: Request):
@@ -41,57 +102,26 @@ def home(request: Request):
     )
 
 
-# -------------------------------------------------
-# CONTACT / DEMO
-# -------------------------------------------------
-
-@app.get("/contact")
-def contact(request: Request):
-    success = request.query_params.get("success")
-
-    return templates.TemplateResponse(
-    request=request,
-    name="contact.html",
-    context={"success": success}
-)
-
-
-@app.get("/demo")
-def demo():
-    return RedirectResponse("/contact", status_code=302)
-
-
-@app.post("/contact")
-def submit_contact(
-    name: str = Form(...),
-    email: str = Form(...),
-    company: str = Form(...),
-    phone: str = Form(...),
-    message: str = Form(...)
-):
-    print("Lead:", name, email, company, phone, message)
-
-    return RedirectResponse(
-        "/contact?success=1",
-        status_code=302
-    )
-
-
-# -------------------------------------------------
-# LOGIN
-# -------------------------------------------------
+# =====================================================
+# LOGIN PAGE
+# =====================================================
 
 @app.get("/login")
 def login_page(request: Request):
     return templates.TemplateResponse(
-    request=request,
-    name="login.html",
-    context={}
-)
+        request=request,
+        name="login.html",
+        context={}
+    )
 
+
+# =====================================================
+# LOGIN ACTION
+# =====================================================
 
 @app.post("/login")
 def login(
+    request: Request,
     username: str = Form(...),
     password: str = Form(...)
 ):
@@ -105,22 +135,25 @@ def login(
     db.close()
 
     if user:
+        request.session["user"] = user.username
+        request.session["role"] = user.role
+        request.session["last_seen"] = time.time()
+
         return RedirectResponse("/dashboard", status_code=302)
 
     return RedirectResponse("/login", status_code=302)
 
 
-# -------------------------------------------------
-# SIGNUP
-# -------------------------------------------------
+# =====================================================
+# SIGNUP ACTION
+# =====================================================
 
 @app.post("/signup")
 def signup(
     fullname: str = Form(...),
     email: str = Form(...),
     username: str = Form(...),
-    password: str = Form(...),
-    role: str = Form("Analyst")
+    password: str = Form(...)
 ):
     db = SessionLocal()
 
@@ -137,7 +170,7 @@ def signup(
         email=email,
         username=username,
         password=password,
-        role=role
+        role="Analyst"
     )
 
     db.add(user)
@@ -147,18 +180,39 @@ def signup(
     return RedirectResponse("/login", status_code=302)
 
 
-# -------------------------------------------------
+# =====================================================
+# LOGOUT
+# =====================================================
+
+@app.get("/logout")
+def logout(request: Request):
+    request.session.clear()
+    return RedirectResponse("/", status_code=302)
+
+
+# =====================================================
 # DASHBOARD
-# -------------------------------------------------
+# =====================================================
 
 @app.get("/dashboard")
 def dashboard(request: Request):
+
+    block = protect(request)
+    if block:
+        return block
+
     db = SessionLocal()
 
     total_users = db.query(User).count()
     total_alerts = db.query(Alert).count()
-    critical = db.query(Alert).filter(Alert.priority == "Critical").count()
-    resolved = db.query(Alert).filter(Alert.status == "Resolved").count()
+
+    critical = db.query(Alert).filter(
+        Alert.priority == "Critical"
+    ).count()
+
+    resolved = db.query(Alert).filter(
+        Alert.status == "Resolved"
+    ).count()
 
     db.close()
 
@@ -166,20 +220,31 @@ def dashboard(request: Request):
         request=request,
         name="dashboard.html",
         context={
+            "username": request.session.get("user"),
+            "role": request.session.get("role"),
             "total_users": total_users,
             "total_alerts": total_alerts,
             "critical": critical,
             "resolved": resolved
         }
     )
+# =====================================================
+# main.py  (PART 2 - Remaining Protected Routes + Exports + APIs)
+# APPEND this BELOW dashboard route from PART 1
+# =====================================================
 
 
-# -------------------------------------------------
-# ALERTS
-# -------------------------------------------------
+# =====================================================
+# ALERTS PAGE
+# =====================================================
 
 @app.get("/alerts")
 def alerts(request: Request):
+
+    block = protect(request)
+    if block:
+        return block
+
     db = SessionLocal()
     alerts = db.query(Alert).all()
     db.close()
@@ -187,39 +252,53 @@ def alerts(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="alerts.html",
-        context={"alerts": alerts}
+        context={
+            "username": request.session.get("user"),
+            "alerts": alerts
+        }
     )
 
 
 @app.post("/create-alert")
 def create_alert(
+    request: Request,
     threat_type: str = Form(...),
     source: str = Form(...),
     priority: str = Form(...),
     status: str = Form(...)
 ):
+
+    block = protect(request)
+    if block:
+        return block
+
     db = SessionLocal()
 
-    alert = Alert(
+    new_alert = Alert(
         threat_type=threat_type,
         source=source,
         priority=priority,
         status=status
     )
 
-    db.add(alert)
+    db.add(new_alert)
     db.commit()
     db.close()
 
     return RedirectResponse("/alerts", status_code=302)
 
 
-# -------------------------------------------------
-# USERS
-# -------------------------------------------------
+# =====================================================
+# USERS PAGE
+# =====================================================
 
 @app.get("/users")
 def users(request: Request):
+
+    block = protect(request)
+    if block:
+        return block
+
     db = SessionLocal()
     users = db.query(User).all()
     db.close()
@@ -227,18 +306,27 @@ def users(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="users.html",
-        context={"users": users}
+        context={
+            "users": users,
+            "username": request.session.get("user")
+        }
     )
 
 
 @app.post("/add-user")
 def add_user(
+    request: Request,
     fullname: str = Form(...),
     email: str = Form(...),
     username: str = Form(...),
     password: str = Form(...),
     role: str = Form(...)
 ):
+
+    block = protect(request)
+    if block:
+        return block
+
     db = SessionLocal()
 
     user = User(
@@ -257,7 +345,12 @@ def add_user(
 
 
 @app.get("/delete-user/{user_id}")
-def delete_user(user_id: int):
+def delete_user(user_id: int, request: Request):
+
+    block = protect(request)
+    if block:
+        return block
+
     db = SessionLocal()
 
     user = db.query(User).filter(
@@ -272,16 +365,20 @@ def delete_user(user_id: int):
 
     return RedirectResponse("/users", status_code=302)
 
-# ===============================
-# EDIT USER PAGE
-# ===============================
+
+# =====================================================
+# EDIT USER
+# =====================================================
 
 @app.get("/edit-user/{user_id}")
 def edit_user_page(user_id: int, request: Request):
+
+    block = protect(request)
+    if block:
+        return block
+
     db = SessionLocal()
-
     user = db.query(User).filter(User.id == user_id).first()
-
     db.close()
 
     return templates.TemplateResponse(
@@ -290,23 +387,26 @@ def edit_user_page(user_id: int, request: Request):
         context={"user": user}
     )
 
-
-# ===============================
-# UPDATE USER
-# ===============================
-
 @app.post("/update-user/{user_id}")
 def update_user(
     user_id: int,
+    request: Request,
     fullname: str = Form(...),
     email: str = Form(...),
     username: str = Form(...),
     role: str = Form(...),
     password: str = Form("")
 ):
+
+    block = protect(request)
+    if block:
+        return block
+
     db = SessionLocal()
 
-    user = db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(
+        User.id == user_id
+    ).first()
 
     if user:
         user.fullname = fullname
@@ -323,24 +423,33 @@ def update_user(
 
     return RedirectResponse("/users", status_code=302)
 
-# -------------------------------------------------
-# ANALYTICS
-# -------------------------------------------------
+
+# =====================================================
+# ANALYTICS PAGE
+# =====================================================
 
 @app.get("/analytics")
 def analytics(request: Request):
+
+    block = protect(request)
+    if block:
+        return block
+
     return templates.TemplateResponse(
         request=request,
         name="analytics.html",
-        context={}
+        context={
+            "username": request.session.get("user")
+        }
     )
 
 
-# -------------------------------------------------
-# EXPORT FUNCTIONS
-# -------------------------------------------------
+# =====================================================
+# CSV EXPORT HELPER
+# =====================================================
 
 def csv_response(filename: str, rows: list):
+
     output = io.StringIO()
     writer = csv.writer(output)
 
@@ -359,29 +468,17 @@ def csv_response(filename: str, rows: list):
     )
 
 
-@app.get("/export-alerts")
-def export_alerts():
-    db = SessionLocal()
-    alerts = db.query(Alert).all()
-
-    rows = [["ID", "Threat Type", "Source", "Priority", "Status"]]
-
-    for a in alerts:
-        rows.append([
-            a.id,
-            a.threat_type,
-            a.source,
-            a.priority,
-            a.status
-        ])
-
-    db.close()
-
-    return csv_response("guardian_alerts.csv", rows)
-
+# =====================================================
+# EXPORT ROUTES
+# =====================================================
 
 @app.get("/export-users")
-def export_users():
+def export_users(request: Request):
+
+    block = protect(request)
+    if block:
+        return block
+
     db = SessionLocal()
     users = db.query(User).all()
 
@@ -401,17 +498,48 @@ def export_users():
     return csv_response("guardian_users.csv", rows)
 
 
+@app.get("/export-alerts")
+def export_alerts(request: Request):
+
+    block = protect(request)
+    if block:
+        return block
+
+    db = SessionLocal()
+    alerts = db.query(Alert).all()
+
+    rows = [["ID", "Threat", "Source", "Priority", "Status"]]
+
+    for a in alerts:
+        rows.append([
+            a.id,
+            a.threat_type,
+            a.source,
+            a.priority,
+            a.status
+        ])
+
+    db.close()
+
+    return csv_response("guardian_alerts.csv", rows)
+
+
 @app.get("/export-dashboard")
-def export_dashboard():
+def export_dashboard(request: Request):
+
+    block = protect(request)
+    if block:
+        return block
+
     db = SessionLocal()
 
     rows = [
         ["Metric", "Value"],
-        ["Total Users", db.query(User).count()],
-        ["Total Alerts", db.query(Alert).count()],
-        ["Critical Alerts",
+        ["Users", db.query(User).count()],
+        ["Alerts", db.query(Alert).count()],
+        ["Critical",
          db.query(Alert).filter(Alert.priority == "Critical").count()],
-        ["Resolved Alerts",
+        ["Resolved",
          db.query(Alert).filter(Alert.status == "Resolved").count()]
     ]
 
@@ -421,7 +549,12 @@ def export_dashboard():
 
 
 @app.get("/export-analytics")
-def export_analytics():
+def export_analytics(request: Request):
+
+    block = protect(request)
+    if block:
+        return block
+
     rows = [
         ["Metric", "Value"],
         ["Detection Accuracy", "99.8%"],
@@ -433,9 +566,9 @@ def export_analytics():
     return csv_response("analytics_report.csv", rows)
 
 
-# -------------------------------------------------
+# =====================================================
 # APIs
-# -------------------------------------------------
+# =====================================================
 
 @app.get("/api/fraud-score")
 def fraud_score():
@@ -459,4 +592,7 @@ def moderation():
         "flagged_content": 18,
         "safe_content": 1220
     })
+
+
+# Required for Vercel
 app = app

@@ -11,15 +11,17 @@
 
 <div class="auth-page">
 
-    <!-- Left Brand -->
+    <!-- LEFT SIDE -->
     <div class="auth-left">
 
         <div>
             <div class="logo">Guardian AI</div>
+
             <h1>Secure access to your intelligent operations platform.</h1>
+
             <p>
-                Fraud prevention, threat detection, moderation and enterprise monitoring
-                in one trusted dashboard.
+                Fraud prevention, threat detection, moderation,
+                enterprise monitoring and analytics in one dashboard.
             </p>
         </div>
 
@@ -40,7 +42,7 @@
     </div>
 
 
-    <!-- Right -->
+    <!-- RIGHT SIDE -->
     <div class="auth-right">
 
         <!-- Tabs -->
@@ -50,56 +52,87 @@
         </div>
 
 
-        <!-- Login -->
+        <!-- LOGIN -->
         <div id="loginTab" class="card active-card">
 
             <h2>Welcome Back</h2>
-            <p class="sub">Access your Guardian AI dashboard</p>
+            <p class="sub">Login to continue</p>
 
             <form method="post" action="/login">
 
-                <label>Email</label>
-                <input type="email" placeholder="you@company.com">
+                <label>Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Enter username"
+                    required
+                >
 
                 <label>Password</label>
-                <input type="password" placeholder="Enter password">
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter password"
+                    required
+                >
 
-                <div class="row-line">
-                    <label class="remember">
-                        <input type="checkbox"> Remember me
-                    </label>
-
-                    <a href="#">Forgot password?</a>
-                </div>
-
-                <button class="btn-main">Login</button>
+                <button type="submit" class="btn-main">
+                    Login
+                </button>
 
             </form>
+
+            <p style="margin-top:18px;color:#64748B;">
+                Default Admin:
+                <strong>admin / admin123</strong>
+            </p>
 
         </div>
 
 
-        <!-- Signup -->
+        <!-- SIGNUP -->
         <div id="signupTab" class="card">
 
             <h2>Create Account</h2>
-            <p class="sub">Start using Guardian AI today</p>
+            <p class="sub">Start using Guardian AI</p>
 
             <form method="post" action="/signup">
 
                 <label>Full Name</label>
-                <input type="text" placeholder="Your full name">
+                <input
+                    type="text"
+                    name="fullname"
+                    placeholder="Your full name"
+                    required
+                >
 
                 <label>Email</label>
-                <input type="email" placeholder="you@company.com">
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="you@company.com"
+                    required
+                >
+
+                <label>Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Create username"
+                    required
+                >
 
                 <label>Password</label>
-                <input type="password" placeholder="Create password">
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Create password"
+                    required
+                >
 
-                <label>Company</label>
-                <input type="text" placeholder="Company name">
-
-                <button class="btn-main">Create Account</button>
+                <button type="submit" class="btn-main">
+                    Create Account
+                </button>
 
             </form>
 
@@ -113,19 +146,36 @@
 <script>
 function showTab(type){
 
-document.getElementById("loginTab").classList.remove("active-card");
-document.getElementById("signupTab").classList.remove("active-card");
+    document
+        .getElementById("loginTab")
+        .classList.remove("active-card");
 
-document.querySelectorAll(".tab").forEach(btn=>btn.classList.remove("active"));
+    document
+        .getElementById("signupTab")
+        .classList.remove("active-card");
 
-if(type==="login"){
-document.getElementById("loginTab").classList.add("active-card");
-document.querySelectorAll(".tab")[0].classList.add("active");
-}else{
-document.getElementById("signupTab").classList.add("active-card");
-document.querySelectorAll(".tab")[1].classList.add("active");
-}
+    document
+        .querySelectorAll(".tab")
+        .forEach(btn => btn.classList.remove("active"));
 
+    if(type === "login"){
+        document
+            .getElementById("loginTab")
+            .classList.add("active-card");
+
+        document
+            .querySelectorAll(".tab")[0]
+            .classList.add("active");
+
+    }else{
+        document
+            .getElementById("signupTab")
+            .classList.add("active-card");
+
+        document
+            .querySelectorAll(".tab")[1]
+            .classList.add("active");
+    }
 }
 </script>
 

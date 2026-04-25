@@ -968,3 +968,17 @@ gap:14px;
 margin-top:10px;
 flex-wrap:wrap;
 }
+.logout-link{
+margin-top:20px;
+background:#dc2626;
+color:white !important;
+text-align:center;
+border-radius:12px;
+padding:12px;
+display:block;
+font-weight:700;
+}
+
+.logout-link:hover{
+background:#b91c1c;
+}
